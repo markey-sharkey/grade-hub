@@ -14,7 +14,7 @@
   if (!schoolKeywords.some((k) => location.hostname.toLowerCase().includes(k))) return;
   if (document.getElementById('gradehub-sync-btn')) return;
 
-  const APP_URL = 'http://localhost:3000';
+  const APP_URL = 'https://grade-hub-7ujr.vercel.app';
   const host = location.hostname.toLowerCase();
 
   const detectPlatform = () => {
