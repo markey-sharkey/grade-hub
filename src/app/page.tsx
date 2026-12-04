@@ -12,23 +12,24 @@ import {
 import { supabase } from '@/lib/supabase';
 import WhatIfPanel from '@/components/WhatIfPanel';
 import AssignmentList from '@/components/AssignmentList';
-import ConnectModal from '@/components/ConnectModal';
 import GradeChart from '@/components/GradeChart';
 import FinalExamCalc from '@/components/FinalExamCalc';
 import AdvancedStatsPanel from '@/components/AdvancedStatsPanel';
 import AuthModal, { UserAccount } from '@/components/AuthModal';
 import LandingPage from '@/components/LandingPage';
 import {
-  GraduationCap,
-  SlidersHorizontal,
-  Link2,
+  BarChart3,
+  ListChecks,
+  Calculator,
+  Plus,
   Trash2,
-  Palette,
   LogOut,
   Sparkles,
+  ChevronDown,
 } from 'lucide-react';
 
-type ThemeMode = 'ivory' | 'light' | 'dark' | 'midnight';
+type WorkspaceTab = 'analytics' | 'assignments' | 'simulators';
+type AccentMode = 'crimson' | 'cobalt';
 
 const INITIAL_COURSES: Course[] = [
   {
@@ -61,18 +62,13 @@ export default function DashboardPage() {
   const [user, setUser] = useState<UserAccount | null>(null);
   const [courses, setCourses] = useState<Course[]>(INITIAL_COURSES);
   const [selectedId, setSelectedId] = useState<string>(INITIAL_COURSES.at(0)!.id);
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('analytics');
   const [level, setLevel] = useState<EducationLevel>('high');
-  const [weightedGpa, setWeightedGpa] = useState<boolean>(true);
-  const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [accent, setAccent] = useState<AccentMode>('crimson');
   const [authOpen, setAuthOpen] = useState<boolean>(false);
   const [authDefaultMode, setAuthDefaultMode] = useState<'signin' | 'signup'>('signup');
   const [previewDemo, setPreviewDemo] = useState<boolean>(false);
   const [mounted, setMounted] = useState<boolean>(false);
-
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    if (typeof window === 'undefined') return 'ivory';
-    return (localStorage.getItem('gradehub_theme') as ThemeMode) || 'ivory';
-  });
   const syncCoursesToSupabase = useCallback(async (userId: string, nextCourses: Course[]) => {
     const realCourses = nextCourses.filter((c) => !c.id.startsWith('demo-'));
     const totalAssignments = realCourses.reduce((sum, c) => sum + c.assignments.length, 0);
@@ -206,11 +202,6 @@ export default function DashboardPage() {
     setSelectedId(INITIAL_COURSES.at(0)!.id);
   };
 
-  const handleThemeChange = (newTheme: ThemeMode) => {
-    setTheme(newTheme);
-    localStorage.setItem('gradehub_theme', newTheme);
-  };
-
   const updateAndSaveCourses = (updated: Course[]) => {
     setCourses(updated);
     if (user?.id) {
@@ -218,33 +209,22 @@ export default function DashboardPage() {
     }
   };
 
-  const handleImportCourses = (incoming: Course[], replaceAll: boolean) => {
-    const withSnapshots = incoming.map((c) => ({
-      ...c,
-      originalAssignments: c.originalAssignments || c.assignments,
-    }));
-    const existingReal = courses.filter((c) => !c.id.startsWith('demo-'));
-    const nextCourses = replaceAll ? withSnapshots : [...existingReal, ...withSnapshots];
-    updateAndSaveCourses(nextCourses);
-    if (withSnapshots.length > 0) setSelectedId(withSnapshots.at(0)!.id);
-  };
-
   const activeCourse = courses.find((c) => c.id === selectedId) || courses.at(0)!;
-  const activeStats = calculateCourseStats(activeCourse, level, weightedGpa);
+  const activeStats = calculateCourseStats(activeCourse, level, true);
   const advancedStats = calculateAdvancedStats(
     activeCourse,
     activeStats.percentage,
     activeStats.hasGrade
   );
-  const overallGpa = calculateOverallGpa(courses, level, weightedGpa);
-  const gradedCourses = courses.filter(
-    (c) => calculateCourseStats(c, level, weightedGpa).hasGrade
-  );
+
+  const weightedGpa = calculateOverallGpa(courses, level, true);
+  const unweightedGpa = calculateOverallGpa(courses, level, false);
+  const gradedCourses = courses.filter((c) => calculateCourseStats(c, level, true).hasGrade);
   const overallAvg =
     gradedCourses.length > 0
       ? (
           gradedCourses.reduce(
-            (s, c) => s + calculateCourseStats(c, level, weightedGpa).percentage,
+            (s, c) => s + calculateCourseStats(c, level, true).percentage,
             0
           ) / gradedCourses.length
         ).toFixed(2)
@@ -316,6 +296,28 @@ export default function DashboardPage() {
     updateAndSaveCourses(updated);
   };
 
+  const handleAddNaClass = () => {
+    const name = window.prompt('Enter class name (e.g., World Lit/Writ - 1020):');
+    if (!name || !name.trim()) return;
+    const newCourse: Course = {
+      id: `manual-na-${Date.now()}`,
+      name: name.trim(),
+      platform: 'Schoology',
+      credits: 1,
+      rigor: /\b(AP|IB)\b/i.test(name)
+        ? 'ap_ib'
+        : /\bHonors\b/i.test(name)
+        ? 'honors'
+        : 'regular',
+      categories: [],
+      assignments: [],
+      originalAssignments: [],
+    };
+    const next = [...courses, newCourse];
+    updateAndSaveCourses(next);
+    setSelectedId(newCourse.id);
+  };
+
   const handleDeleteCourse = (idToRemove: string) => {
     const remaining = courses.filter((c) => c.id !== idToRemove);
     const nextList = remaining.length > 0 ? remaining : INITIAL_COURSES;
@@ -338,32 +340,37 @@ export default function DashboardPage() {
       </>
     );
   }
+  const accentColor = accent === 'crimson' ? '#E11D48' : '#0071E3';
+
   return (
     <div
-      data-theme={theme}
+      data-accent={accent}
       suppressHydrationWarning
-      className="theme-shell min-h-screen w-full transition-colors duration-200"
+      className="porsche-shell min-h-screen w-full flex flex-col"
     >
-      <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-6 lg:px-12 h-16 flex items-center w-full">
+      <header className="sticky top-0 z-30 bg-[#181A1F]/90 backdrop-blur-md border-b border-[#8E929B]/15 px-6 lg:px-12 h-14 flex items-center">
         <div className="max-w-[1640px] mx-auto w-full flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-semibold text-sm tracking-tight">
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs tracking-tight text-[#F5F5F7]"
+              style={{ backgroundColor: accentColor }}
+            >
               G
             </div>
-            <span className="font-semibold text-base tracking-tight">GradeHub</span>
+            <span className="font-semibold text-sm tracking-tight text-[#F5F5F7]">GradeHub</span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden md:flex bg-slate-100/90 p-0.5 rounded-lg text-xs font-medium">
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:flex bg-[#0D0E11] p-0.5 rounded-lg border border-[#8E929B]/15 text-[11px] font-medium">
               {(['middle', 'high', 'college'] as EducationLevel[]).map((lvl) => (
                 <button
                   key={lvl}
                   type="button"
                   onClick={() => setLevel(lvl)}
-                  className={`px-3 py-1 rounded-md capitalize transition ${
+                  className={`px-2.5 py-1 rounded-md capitalize transition ${
                     level === lvl
-                      ? 'bg-white text-zinc-900 shadow-xs font-semibold'
-                      : 'text-slate-500 hover:text-zinc-900'
+                      ? 'bg-[#181A1F] text-[#F5F5F7]'
+                      : 'text-[#8E929B] hover:text-[#F5F5F7]'
                   }`}
                 >
                   {lvl}
@@ -371,47 +378,26 @@ export default function DashboardPage() {
               ))}
             </div>
 
-            {level === 'high' && (
-              <button
-                type="button"
-                onClick={() => setWeightedGpa(!weightedGpa)}
-                className="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200/90 bg-white hover:bg-slate-50 transition flex items-center gap-1.5"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-teal-600" />
-                {weightedGpa ? 'Weighted' : 'Unweighted'}
-              </button>
-            )}
-
-            <div className="hidden sm:flex items-center gap-1.5 border border-slate-200/90 bg-white rounded-lg px-2.5 py-1.5 text-xs">
-              <Palette className="w-3.5 h-3.5 text-slate-400" />
-              <select
-                value={theme}
-                onChange={(e) => handleThemeChange(e.target.value as ThemeMode)}
-                className="bg-transparent font-medium focus:outline-none cursor-pointer"
-              >
-                <option value="ivory">Alabaster</option>
-                <option value="light">Pure Light</option>
-                <option value="dark">Obsidian</option>
-                <option value="midnight">OLED Black</option>
-              </select>
-            </div>
-
             <button
               type="button"
-              onClick={() => setModalOpen(true)}
-              className="bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5"
+              onClick={() => setAccent(accent === 'crimson' ? 'cobalt' : 'crimson')}
+              className="hidden md:flex items-center gap-1.5 text-[11px] font-medium text-[#8E929B] hover:text-[#F5F5F7] px-2.5 py-1 rounded-lg border border-[#8E929B]/15 bg-[#0D0E11] transition"
+              title="Switch Accent"
             >
-              <Link2 className="w-3.5 h-3.5" />
-              Sync
+              <span
+                className="w-2 h-2 rounded-full"
+                style={{ backgroundColor: accentColor }}
+              />
+              {accent === 'crimson' ? 'Crimson' : 'Cobalt'}
             </button>
 
             {user ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-slate-200 text-xs">
-                <span className="font-medium text-slate-600 hidden sm:inline">{user.name}</span>
+              <div className="flex items-center gap-2.5 pl-2 border-l border-[#8E929B]/15 text-xs">
+                <span className="font-medium text-[#8E929B] hidden sm:inline">{user.name}</span>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="text-slate-400 hover:text-red-600 p-1 rounded-md transition"
+                  className="text-[#8E929B] hover:text-[#E11D48] p-1 transition"
                   title="Sign out"
                 >
                   <LogOut className="w-3.5 h-3.5" />
@@ -421,7 +407,8 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => openAuthModal('signup')}
-                className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5"
+                style={{ backgroundColor: accentColor }}
+                className="text-[#F5F5F7] text-xs font-medium px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 Sign In
@@ -431,193 +418,200 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="max-w-[1640px] mx-auto w-full px-6 lg:px-12 py-8 space-y-8">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-2">
-          <div className="bg-white px-6 py-5 rounded-2xl border border-slate-200/80 flex items-baseline justify-between">
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
-                {level === 'high' && weightedGpa ? 'Weighted GPA' : 'Cumulative GPA'}
-              </p>
-              <p className="text-4xl font-semibold tracking-tight mt-1.5">{overallGpa}</p>
-            </div>
-            <GraduationCap className="w-5 h-5 text-teal-600/80" />
-          </div>
-
-          <div className="bg-white px-6 py-5 rounded-2xl border border-slate-200/80">
-            <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
-              Composite Average
-            </p>
-            <p className="text-4xl font-semibold tracking-tight mt-1.5">{overallAvg}%</p>
-          </div>
-
-          <div className="bg-white px-6 py-5 rounded-2xl border border-slate-200/80">
-            <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
-              Active Courses
-            </p>
-            <p className="text-4xl font-semibold tracking-tight mt-1.5">
-              {gradedCourses.length}
-              <span className="text-sm font-normal text-slate-400 ml-2">
-                / {courses.length} enrolled
-              </span>
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-          {courses.map((course) => {
-            const st = calculateCourseStats(course, level, weightedGpa);
-            const selected = course.id === activeCourse.id;
-            return (
-              <button
-                key={course.id}
-                type="button"
-                onClick={() => setSelectedId(course.id)}
-                className={`text-left p-4 rounded-2xl border transition-all duration-150 ${
-                  selected
-                    ? 'bg-white border-zinc-900 shadow-sm'
-                    : 'bg-white/70 border-slate-200/80 hover:bg-white hover:border-slate-300'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                    {course.platform}
-                  </span>
-                  <span
-                    className={`text-lg font-semibold tracking-tight ${
-                      st.hasGrade ? 'text-zinc-900' : 'text-slate-400'
-                    }`}
-                  >
-                    {st.letter}
-                  </span>
-                </div>
-                <h2 className="font-medium text-sm text-zinc-900 truncate">{course.name}</h2>
-                <div className="flex items-center justify-between text-xs text-slate-500 mt-1">
-                  <span>{st.hasGrade ? `${st.percentage}%` : 'N/A'}</span>
-                  <span>
-                    {!st.hasGrade
-                      ? 'Pending'
-                      : level === 'college'
-                      ? `${course.credits} Cr`
-                      : `${st.gpaPoints.toFixed(1)}`}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-
-          <button
-            type="button"
-            onClick={() => {
-              const name = window.prompt('Enter class name (e.g., World Lit/Writ - 1020):');
-              if (!name || !name.trim()) return;
-              const newCourse: Course = {
-                id: `manual-na-${Date.now()}`,
-                name: name.trim(),
-                platform: 'Schoology',
-                credits: 1,
-                rigor: /\b(AP|IB)\b/i.test(name)
-                  ? 'ap_ib'
-                  : /\bHonors\b/i.test(name)
-                  ? 'honors'
-                  : 'regular',
-                categories: [],
-                assignments: [],
-                originalAssignments: [],
-              };
-              const next = [...courses, newCourse];
-              updateAndSaveCourses(next);
-              setSelectedId(newCourse.id);
-            }}
-            className="text-left p-4 rounded-2xl border border-dashed border-slate-300/90 bg-transparent hover:bg-white hover:border-slate-400 transition flex flex-col justify-between min-h-[104px]"
-          >
-            <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
-              + Schedule
-            </span>
-            <div>
-              <p className="font-medium text-sm text-slate-700">Add N/A Class</p>
-              <p className="text-[11px] text-slate-400">No grades posted</p>
-            </div>
-          </button>
-        </div>
-        <div className="bg-white px-5 py-3 rounded-2xl border border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-5 text-xs">
-            <span className="font-medium text-zinc-900">{activeCourse.name}</span>
-
-            {level === 'high' && (
-              <label className="flex items-center gap-2 text-slate-500">
-                Weighting
+      <main className="max-w-[1640px] mx-auto w-full px-6 lg:px-12 py-6 space-y-6 flex-1">
+        {/* Persistent Context & Telemetry Strip */}
+        <section className="bg-[#181A1F] rounded-2xl p-5 lg:px-7 border border-[#8E929B]/15 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+          <div className="space-y-2.5 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative inline-flex items-center">
                 <select
-                  value={activeCourse.rigor}
-                  onChange={(e) => handleUpdateCourseMeta('rigor', e.target.value)}
-                  className="border border-slate-200 rounded-lg px-2.5 py-1 bg-slate-50/60 font-medium text-zinc-900 focus:outline-none"
+                  value={activeCourse.id}
+                  onChange={(e) => setSelectedId(e.target.value)}
+                  className="appearance-none bg-[#0D0E11] text-[#F5F5F7] font-semibold text-base sm:text-lg tracking-tight pl-4 pr-10 py-2 rounded-xl border border-[#8E929B]/20 focus:outline-none cursor-pointer"
                 >
-                  <option value="regular">Regular (4.0)</option>
-                  <option value="honors">Honors (+0.5)</option>
-                  <option value="ap_ib">AP / IB (+1.0)</option>
+                  {courses.map((c) => {
+                    const st = calculateCourseStats(c, level, true);
+                    const gradeLabel = st.hasGrade ? `${st.letter} • ${st.percentage}%` : 'N/A';
+                    return (
+                      <option key={c.id} value={c.id}>
+                        {c.name}  —  {gradeLabel}
+                      </option>
+                    );
+                  })}
                 </select>
-              </label>
-            )}
+                <ChevronDown className="w-4 h-4 text-[#8E929B] pointer-events-none absolute right-3.5" />
+              </div>
 
-            <label className="flex items-center gap-2 text-slate-500">
-              Override %
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                max="110"
-                placeholder="Auto"
-                value={activeCourse.officialPercentage ?? ''}
-                onChange={(e) =>
-                  handleUpdateCourseMeta(
-                    'officialPercentage',
-                    e.target.value === '' ? undefined : parseFloat(e.target.value)
-                  )
-                }
-                className="w-20 border border-slate-200 rounded-lg px-2.5 py-1 bg-slate-50/60 font-medium text-zinc-900 focus:outline-none"
-              />
-            </label>
+              <span
+                className="text-lg font-bold tracking-tight px-3 py-1 rounded-lg"
+                style={{
+                  backgroundColor: 'rgba(225, 29, 72, 0.14)',
+                  color: accentColor,
+                }}
+              >
+                {activeStats.hasGrade
+                  ? `${activeStats.letter} (${activeStats.percentage}%)`
+                  : 'N/A'}
+              </span>
 
-            {level === 'college' && (
-              <label className="flex items-center gap-2 text-slate-500">
-                Credits
+              <button
+                type="button"
+                onClick={handleAddNaClass}
+                className="text-xs font-medium text-[#8E929B] hover:text-[#F5F5F7] px-2.5 py-1.5 rounded-lg border border-[#8E929B]/15 bg-[#0D0E11] flex items-center gap-1 transition"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Class
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 text-xs text-[#8E929B]">
+              {level === 'high' && (
+                <label className="flex items-center gap-1.5">
+                  Level
+                  <select
+                    value={activeCourse.rigor}
+                    onChange={(e) => handleUpdateCourseMeta('rigor', e.target.value)}
+                    className="rounded-lg px-2 py-1 text-xs font-medium border border-[#8E929B]/20 bg-[#0D0E11] text-[#F5F5F7]"
+                  >
+                    <option value="regular">Regular (4.0)</option>
+                    <option value="honors">Honors (+0.5)</option>
+                    <option value="ap_ib">AP / IB (+1.0)</option>
+                  </select>
+                </label>
+              )}
+
+              <label className="flex items-center gap-1.5">
+                Override %
                 <input
                   type="number"
-                  step="0.5"
-                  min="0.5"
-                  max="10"
-                  value={activeCourse.credits}
+                  step="0.01"
+                  min="0"
+                  max="110"
+                  placeholder="Auto"
+                  value={activeCourse.officialPercentage ?? ''}
                   onChange={(e) =>
-                    handleUpdateCourseMeta('credits', parseFloat(e.target.value) || 1)
+                    handleUpdateCourseMeta(
+                      'officialPercentage',
+                      e.target.value === '' ? undefined : parseFloat(e.target.value)
+                    )
                   }
-                  className="w-16 border border-slate-200 rounded-lg px-2.5 py-1 bg-slate-50/60 font-medium text-zinc-900 focus:outline-none"
+                  className="w-20 rounded-lg px-2 py-1 text-xs font-medium border border-[#8E929B]/20 bg-[#0D0E11] text-[#F5F5F7]"
                 />
               </label>
-            )}
+
+              {level === 'college' && (
+                <label className="flex items-center gap-1.5">
+                  Credits
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0.5"
+                    max="10"
+                    value={activeCourse.credits}
+                    onChange={(e) =>
+                      handleUpdateCourseMeta('credits', parseFloat(e.target.value) || 1)
+                    }
+                    className="w-16 rounded-lg px-2 py-1 text-xs font-medium border border-[#8E929B]/20 bg-[#0D0E11] text-[#F5F5F7]"
+                  />
+                </label>
+              )}
+
+              <button
+                type="button"
+                onClick={() => handleDeleteCourse(activeCourse.id)}
+                className="text-[#8E929B] hover:text-[#E11D48] flex items-center gap-1 transition ml-1"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Remove
+              </button>
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => handleDeleteCourse(activeCourse.id)}
-            className="text-xs text-slate-400 hover:text-red-600 font-medium flex items-center gap-1.5 transition"
-          >
-            <Trash2 className="w-3.5 h-3.5" /> Remove
-          </button>
+          <div className="grid grid-cols-3 gap-6 sm:gap-10 pt-4 xl:pt-0 border-t xl:border-t-0 xl:border-l border-[#8E929B]/15 xl:pl-8 shrink-0">
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-widest text-[#8E929B]">
+                Weighted GPA
+              </p>
+              <p className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F5F7] mt-0.5">
+                {weightedGpa}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-widest text-[#8E929B]">
+                Unweighted GPA
+              </p>
+              <p className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F5F7] mt-0.5">
+                {unweightedGpa}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-widest text-[#8E929B]">
+                Average
+              </p>
+              <p className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F5F7] mt-0.5">
+                {overallAvg}%
+              </p>
+            </div>
+          </div>
+        </section>
+        {/* Precision Component Tabs */}
+        <div className="flex items-center justify-between border-b border-[#8E929B]/15">
+          <div className="flex items-center gap-2">
+            {(
+              [
+                { id: 'analytics', label: 'Analytics & Trajectory', icon: BarChart3 },
+                {
+                  id: 'assignments',
+                  label: `Assignments (${activeCourse.assignments.length})`,
+                  icon: ListChecks,
+                },
+                { id: 'simulators', label: 'What-If & Final Exam', icon: Calculator },
+              ] as const
+            ).map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative px-4 py-3 text-xs sm:text-sm font-medium flex items-center gap-2 transition ${
+                    isActive
+                      ? 'text-[#F5F5F7]'
+                      : 'text-[#8E929B] hover:text-[#F5F5F7]'
+                  }`}
+                >
+                  <Icon
+                    className="w-4 h-4"
+                    style={{ color: isActive ? accentColor : undefined }}
+                  />
+                  {tab.label}
+                  {isActive && (
+                    <span
+                      className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full"
+                      style={{ backgroundColor: accentColor }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-4 space-y-6">
-            <WhatIfPanel
-              course={activeCourse}
-              stats={activeStats}
-              onAddAssignment={handleAddWhatIf}
-              onResetWhatIf={handleResetAssignments}
-            />
-            <FinalExamCalc currentPercentage={activeStats.hasGrade ? activeStats.percentage : 0} />
+        {/* Tab Viewport (Zero-Scroll Focused Panels) */}
+        {activeTab === 'analytics' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-5">
+              <AdvancedStatsPanel stats={advancedStats} />
+            </div>
+            <div className="lg:col-span-7">
+              <GradeChart history={activeStats.history} />
+            </div>
           </div>
+        )}
 
-          <div className="lg:col-span-8 space-y-6">
-            <AdvancedStatsPanel stats={advancedStats} />
-            <GradeChart history={activeStats.history} />
+        {activeTab === 'assignments' && (
+          <div className="w-full">
             <AssignmentList
               course={activeCourse}
               stats={activeStats}
@@ -626,14 +620,26 @@ export default function DashboardPage() {
               onResetAssignments={handleResetAssignments}
             />
           </div>
-        </div>
-      </main>
+        )}
 
-      <ConnectModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onImportCourses={handleImportCourses}
-      />
+        {activeTab === 'simulators' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-6">
+              <WhatIfPanel
+                course={activeCourse}
+                stats={activeStats}
+                onAddAssignment={handleAddWhatIf}
+                onResetWhatIf={handleResetAssignments}
+              />
+            </div>
+            <div className="lg:col-span-6">
+              <FinalExamCalc
+                currentPercentage={activeStats.hasGrade ? activeStats.percentage : 0}
+              />
+            </div>
+          </div>
+        )}
+      </main>
 
       <AuthModal
         isOpen={authOpen}

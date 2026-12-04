@@ -1,95 +1,105 @@
 @import "tailwindcss";
 
+:root {
+  --bg-obsidian: #0D0E11;
+  --bg-slate: #181A1F;
+  --bg-recessed: #121418;
+  --text-titanium: #F5F5F7;
+  --text-aluminum: #8E929B;
+  --accent-crimson: #E11D48;
+  --accent-cobalt: #0071E3;
+  --border-hairline: rgba(142, 146, 155, 0.16);
+}
+
 @layer base {
   html {
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-variant-numeric: tabular-nums;
+    background-color: #0D0E11;
+    color: #F5F5F7;
   }
 
   body {
-    background-color: #fafafa;
-    color: #09090b;
+    background-color: #0D0E11;
+    color: #F5F5F7;
     letter-spacing: -0.011em;
   }
 }
 
-.theme-shell {
-  --bg-page: #fafafa;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f4f4f5;
-  --text-main: #09090b;
-  --text-muted: #71717a;
-  --border-hairline: rgba(9, 9, 11, 0.08);
-  background-color: var(--bg-page);
-  color: var(--text-main);
+.porsche-shell {
+  --brand-accent: #E11D48;
+  background-color: #0D0E11;
+  color: #F5F5F7;
 }
 
-.theme-shell[data-theme="dark"],
-.theme-shell[data-theme="midnight"],
-.theme-shell[data-theme="neon"] {
-  --bg-page: #09090b;
-  --bg-surface: #121215;
-  --bg-subtle: #1c1c21;
-  --text-main: #fafafa;
-  --text-muted: #a1a1aa;
-  --border-hairline: rgba(255, 255, 255, 0.09);
+.porsche-shell[data-accent="cobalt"] {
+  --brand-accent: #0071E3;
 }
 
-.theme-shell[data-theme="midnight"] {
-  --bg-page: #000000;
-  --bg-surface: #0a0a0c;
+/* Harmonize all child components (WhatIf, FinalExam, Analytics, Chart, Assignments) into Anodized Slate */
+.porsche-shell .bg-white,
+.porsche-shell [class*="bg-white/"] {
+  background-color: #181A1F !important;
+  color: #F5F5F7 !important;
 }
 
-.theme-shell[data-theme="ivory"] {
-  --bg-page: #fbfbfa;
-  --bg-surface: #ffffff;
+.porsche-shell .bg-slate-50,
+.porsche-shell .bg-slate-100,
+.porsche-shell [class*="bg-slate-50/"],
+.porsche-shell [class*="bg-slate-100/"] {
+  background-color: #121418 !important;
+  color: #F5F5F7 !important;
 }
 
-.theme-shell[data-theme="dark"] .bg-white,
-.theme-shell[data-theme="midnight"] .bg-white,
-.theme-shell[data-theme="neon"] .bg-white {
-  background-color: var(--bg-surface) !important;
-  color: var(--text-main);
+.porsche-shell .text-slate-900,
+.porsche-shell .text-slate-800,
+.porsche-shell .text-slate-700,
+.porsche-shell .text-zinc-900 {
+  color: #F5F5F7 !important;
 }
 
-.theme-shell[data-theme="dark"] .bg-slate-50,
-.theme-shell[data-theme="dark"] .bg-slate-100,
-.theme-shell[data-theme="midnight"] .bg-slate-50,
-.theme-shell[data-theme="midnight"] .bg-slate-100,
-.theme-shell[data-theme="neon"] .bg-slate-50,
-.theme-shell[data-theme="neon"] .bg-slate-100 {
-  background-color: var(--bg-subtle) !important;
-  color: var(--text-main);
+.porsche-shell .text-slate-600,
+.porsche-shell .text-slate-500,
+.porsche-shell .text-slate-400 {
+  color: #8E929B !important;
 }
 
-.theme-shell[data-theme="dark"] .text-slate-900,
-.theme-shell[data-theme="dark"] .text-slate-800,
-.theme-shell[data-theme="dark"] .text-slate-700,
-.theme-shell[data-theme="midnight"] .text-slate-900,
-.theme-shell[data-theme="midnight"] .text-slate-800,
-.theme-shell[data-theme="midnight"] .text-slate-700,
-.theme-shell[data-theme="neon"] .text-slate-900,
-.theme-shell[data-theme="neon"] .text-slate-800,
-.theme-shell[data-theme="neon"] .text-slate-700 {
-  color: var(--text-main) !important;
+.porsche-shell .border-slate-100,
+.porsche-shell .border-slate-200,
+.porsche-shell .border-slate-300,
+.porsche-shell [class*="border-slate-200/"] {
+  border-color: rgba(142, 146, 155, 0.16) !important;
 }
 
-.theme-shell[data-theme="dark"] .text-slate-600,
-.theme-shell[data-theme="dark"] .text-slate-500,
-.theme-shell[data-theme="midnight"] .text-slate-600,
-.theme-shell[data-theme="midnight"] .text-slate-500,
-.theme-shell[data-theme="neon"] .text-slate-600,
-.theme-shell[data-theme="neon"] .text-slate-500 {
-  color: var(--text-muted) !important;
+.porsche-shell .bg-teal-600,
+.porsche-shell .bg-teal-700,
+.porsche-shell .bg-indigo-600 {
+  background-color: var(--brand-accent) !important;
+  color: #F5F5F7 !important;
 }
 
-.theme-shell[data-theme="dark"] .border-slate-200,
-.theme-shell[data-theme="dark"] .border-slate-300,
-.theme-shell[data-theme="midnight"] .border-slate-200,
-.theme-shell[data-theme="midnight"] .border-slate-300,
-.theme-shell[data-theme="neon"] .border-slate-200,
-.theme-shell[data-theme="neon"] .border-slate-300 {
-  border-color: var(--border-hairline) !important;
+.porsche-shell .text-teal-600,
+.porsche-shell .text-teal-700,
+.porsche-shell .text-teal-800,
+.porsche-shell .text-indigo-600 {
+  color: var(--brand-accent) !important;
+}
+
+.porsche-shell .bg-teal-50,
+.porsche-shell .bg-indigo-50 {
+  background-color: rgba(225, 29, 72, 0.12) !important;
+}
+
+.porsche-shell[data-accent="cobalt"] .bg-teal-50,
+.porsche-shell[data-accent="cobalt"] .bg-indigo-50 {
+  background-color: rgba(0, 113, 227, 0.14) !important;
+}
+
+.porsche-shell input,
+.porsche-shell select {
+  background-color: #121418 !important;
+  color: #F5F5F7 !important;
+  border-color: rgba(142, 146, 155, 0.24) !important;
 }
