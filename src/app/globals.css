@@ -1,183 +1,95 @@
 @import "tailwindcss";
 
-/* 1. Classic Light (OG) */
-:root,
-[data-theme='light'] {
-  --bg-app: #f8fafc;
-  --bg-card: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --text-main: #0f172a;
-  --text-muted: #64748b;
-  --border-color: #e2e8f0;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: #eef2ff;
-}
+@layer base {
+  html {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-variant-numeric: tabular-nums;
+  }
 
-/* 2. Ivory & Teal (Signature) */
-[data-theme='ivory'] {
-  --bg-app: #faf8f2;
-  --bg-card: #ffffff;
-  --bg-subtle: #f1ede1;
-  --text-main: #1b2a29;
-  --text-muted: #5a6d6b;
-  --border-color: #e3decb;
-  --accent: #0d9488;
-  --accent-hover: #0f766e;
-  --accent-soft: #ccfbf1;
-}
-
-/* 3. Warm Neutrals & Muted Earth (Ethereal Ivory + Moss) */
-[data-theme='earth'] {
-  --bg-app: #f8f3ec;
-  --bg-card: #fdfbf8;
-  --bg-subtle: #eae3d5;
-  --text-main: #1b1b1b;
-  --text-muted: #665e54;
-  --border-color: #dcd3c4;
-  --accent: #595f39;
-  --accent-hover: #464b2d;
-  --accent-soft: #e6e9d8;
-}
-
-/* 4. Warm Terracotta & Cream */
-[data-theme='terracotta'] {
-  --bg-app: #f7f0e8;
-  --bg-card: #fffcf7;
-  --bg-subtle: #ede0d2;
-  --text-main: #3b2314;
-  --text-muted: #796758;
-  --border-color: #e2d1bf;
-  --accent: #c2410c;
-  --accent-hover: #9a3412;
-  --accent-soft: #ffedd5;
-}
-
-/* 5. Minimalist Monochrome (Ink Wash) */
-[data-theme='monochrome'] {
-  --bg-app: #f0efeb;
-  --bg-card: #ffffff;
-  --bg-subtle: #e4e4de;
-  --text-main: #17181b;
-  --text-muted: #575757;
-  --border-color: #d4d4d4;
-  --accent: #262626;
-  --accent-hover: #000000;
-  --accent-soft: #e5e5e5;
-}
-
-/* 6. Moody Jewel Tones (Maroon & Rose) */
-[data-theme='jewel'] {
-  --bg-app: #f8f5f5;
-  --bg-card: #ffffff;
-  --bg-subtle: #efe6e6;
-  --text-main: #262626;
-  --text-muted: #6b5b5b;
-  --border-color: #e2d3d3;
-  --accent: #7a3b3b;
-  --accent-hover: #5e2c2c;
-  --accent-soft: #f5e6e6;
-}
-
-/* 7. Warm Cream (OG) */
-[data-theme='cream'] {
-  --bg-app: #f7f3e9;
-  --bg-card: #fdfbf7;
-  --bg-subtle: #ede6d6;
-  --text-main: #2c251d;
-  --text-muted: #786c5e;
-  --border-color: #e2d9c8;
-  --accent: #b45309;
-  --accent-hover: #92400e;
-  --accent-soft: #fef3c7;
-}
-
-/* 8. Slate Dark (OG) */
-[data-theme='dark'] {
-  --bg-app: #0f172a;
-  --bg-card: #1e293b;
-  --bg-subtle: #334155;
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --border-color: #334155;
-  --accent: #818cf8;
-  --accent-hover: #6366f1;
-  --accent-soft: rgba(129, 140, 248, 0.15);
-}
-
-/* 9. Dark Mode & Neon Accents */
-[data-theme='neon'] {
-  --bg-app: #09090b;
-  --bg-card: #121216;
-  --bg-subtle: #1e1e26;
-  --text-main: #fafafa;
-  --text-muted: #a1a1aa;
-  --border-color: #272732;
-  --accent: #d946ef;
-  --accent-hover: #c026d3;
-  --accent-soft: rgba(217, 70, 239, 0.16);
-}
-
-/* 10. Midnight OLED (OG) */
-[data-theme='midnight'] {
-  --bg-app: #000000;
-  --bg-card: #0a0a0c;
-  --bg-subtle: #18181b;
-  --text-main: #fafafa;
-  --text-muted: #a1a1aa;
-  --border-color: #27272a;
-  --accent: #2dd4bf;
-  --accent-hover: #14b8a6;
-  --accent-soft: rgba(45, 212, 191, 0.15);
+  body {
+    background-color: #fafafa;
+    color: #09090b;
+    letter-spacing: -0.011em;
+  }
 }
 
 .theme-shell {
-  background-color: var(--bg-app);
+  --bg-page: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f4f4f5;
+  --text-main: #09090b;
+  --text-muted: #71717a;
+  --border-hairline: rgba(9, 9, 11, 0.08);
+  background-color: var(--bg-page);
   color: var(--text-main);
 }
-.theme-shell .bg-white {
-  background-color: var(--bg-card) !important;
+
+.theme-shell[data-theme="dark"],
+.theme-shell[data-theme="midnight"],
+.theme-shell[data-theme="neon"] {
+  --bg-page: #09090b;
+  --bg-surface: #121215;
+  --bg-subtle: #1c1c21;
+  --text-main: #fafafa;
+  --text-muted: #a1a1aa;
+  --border-hairline: rgba(255, 255, 255, 0.09);
 }
-.theme-shell .bg-slate-50,
-.theme-shell .bg-slate-100 {
+
+.theme-shell[data-theme="midnight"] {
+  --bg-page: #000000;
+  --bg-surface: #0a0a0c;
+}
+
+.theme-shell[data-theme="ivory"] {
+  --bg-page: #fbfbfa;
+  --bg-surface: #ffffff;
+}
+
+.theme-shell[data-theme="dark"] .bg-white,
+.theme-shell[data-theme="midnight"] .bg-white,
+.theme-shell[data-theme="neon"] .bg-white {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-main);
+}
+
+.theme-shell[data-theme="dark"] .bg-slate-50,
+.theme-shell[data-theme="dark"] .bg-slate-100,
+.theme-shell[data-theme="midnight"] .bg-slate-50,
+.theme-shell[data-theme="midnight"] .bg-slate-100,
+.theme-shell[data-theme="neon"] .bg-slate-50,
+.theme-shell[data-theme="neon"] .bg-slate-100 {
   background-color: var(--bg-subtle) !important;
+  color: var(--text-main);
 }
-.theme-shell .text-slate-900,
-.theme-shell .text-slate-800,
-.theme-shell .text-slate-700 {
+
+.theme-shell[data-theme="dark"] .text-slate-900,
+.theme-shell[data-theme="dark"] .text-slate-800,
+.theme-shell[data-theme="dark"] .text-slate-700,
+.theme-shell[data-theme="midnight"] .text-slate-900,
+.theme-shell[data-theme="midnight"] .text-slate-800,
+.theme-shell[data-theme="midnight"] .text-slate-700,
+.theme-shell[data-theme="neon"] .text-slate-900,
+.theme-shell[data-theme="neon"] .text-slate-800,
+.theme-shell[data-theme="neon"] .text-slate-700 {
   color: var(--text-main) !important;
 }
-.theme-shell .text-slate-600,
-.theme-shell .text-slate-500 {
+
+.theme-shell[data-theme="dark"] .text-slate-600,
+.theme-shell[data-theme="dark"] .text-slate-500,
+.theme-shell[data-theme="midnight"] .text-slate-600,
+.theme-shell[data-theme="midnight"] .text-slate-500,
+.theme-shell[data-theme="neon"] .text-slate-600,
+.theme-shell[data-theme="neon"] .text-slate-500 {
   color: var(--text-muted) !important;
 }
-.theme-shell .border-slate-200,
-.theme-shell .border-slate-300,
-.theme-shell .border-slate-100 {
-  border-color: var(--border-color) !important;
-}
-.theme-shell .bg-indigo-600 {
-  background-color: var(--accent) !important;
-}
-.theme-shell .hover\:bg-indigo-700:hover {
-  background-color: var(--accent-hover) !important;
-}
-.theme-shell .text-indigo-600,
-.theme-shell .text-indigo-700 {
-  color: var(--accent) !important;
-}
-.theme-shell .bg-indigo-50 {
-  background-color: var(--accent-soft) !important;
-}
-.theme-shell .border-indigo-600 {
-  border-color: var(--accent) !important;
-}
-.theme-shell .fill-indigo-600 {
-  fill: var(--accent) !important;
-}
-.theme-shell input,
-.theme-shell select,
-.theme-shell textarea {
-  background-color: var(--bg-card) !important;
-  color: var(--text-main) !important;
+
+.theme-shell[data-theme="dark"] .border-slate-200,
+.theme-shell[data-theme="dark"] .border-slate-300,
+.theme-shell[data-theme="midnight"] .border-slate-200,
+.theme-shell[data-theme="midnight"] .border-slate-300,
+.theme-shell[data-theme="neon"] .border-slate-200,
+.theme-shell[data-theme="neon"] .border-slate-300 {
+  border-color: var(--border-hairline) !important;
 }

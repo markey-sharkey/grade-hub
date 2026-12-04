@@ -24,22 +24,11 @@ import {
   Link2,
   Trash2,
   Palette,
-  UserCircle2,
   LogOut,
   Sparkles,
 } from 'lucide-react';
 
-type ThemeMode =
-  | 'ivory'
-  | 'earth'
-  | 'terracotta'
-  | 'monochrome'
-  | 'jewel'
-  | 'cream'
-  | 'light'
-  | 'dark'
-  | 'neon'
-  | 'midnight';
+type ThemeMode = 'ivory' | 'light' | 'dark' | 'midnight';
 
 const INITIAL_COURSES: Course[] = [
   {
@@ -355,42 +344,29 @@ export default function DashboardPage() {
       suppressHydrationWarning
       className="theme-shell min-h-screen w-full transition-colors duration-200"
     >
-      <header className="bg-white border-b border-slate-200 px-4 sm:px-8 lg:px-12 py-4 w-full">
-        <div className="max-w-[1600px] mx-auto w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-lg">
-                G
-              </div>
-              <div>
-                <h1 className="font-extrabold text-lg leading-tight">GradeHub</h1>
-                <p className="text-xs text-slate-500">Unified Grade &amp; GPA Tracker</p>
-              </div>
+      <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-6 lg:px-12 h-16 flex items-center w-full">
+        <div className="max-w-[1640px] mx-auto w-full flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-semibold text-sm tracking-tight">
+              G
             </div>
-
-            {!user && (
-              <button
-                type="button"
-                onClick={() => openAuthModal('signup')}
-                className="lg:hidden bg-teal-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl"
-              >
-                Sign Up Free
-              </button>
-            )}
+            <span className="font-semibold text-base tracking-tight">GradeHub</span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="bg-slate-100 p-1 rounded-xl flex text-xs font-semibold overflow-x-auto">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="hidden md:flex bg-slate-100/90 p-0.5 rounded-lg text-xs font-medium">
               {(['middle', 'high', 'college'] as EducationLevel[]).map((lvl) => (
                 <button
                   key={lvl}
                   type="button"
                   onClick={() => setLevel(lvl)}
-                  className={`px-3 py-1.5 rounded-lg capitalize whitespace-nowrap transition ${
-                    level === lvl ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600'
+                  className={`px-3 py-1 rounded-md capitalize transition ${
+                    level === lvl
+                      ? 'bg-white text-zinc-900 shadow-xs font-semibold'
+                      : 'text-slate-500 hover:text-zinc-900'
                   }`}
                 >
-                  {lvl} School
+                  {lvl}
                 </button>
               ))}
             </div>
@@ -399,50 +375,43 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setWeightedGpa(!weightedGpa)}
-                className="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center gap-1.5"
+                className="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200/90 bg-white hover:bg-slate-50 transition flex items-center gap-1.5"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 text-teal-600" />
                 {weightedGpa ? 'Weighted' : 'Unweighted'}
               </button>
             )}
 
-            <div className="flex items-center gap-1.5 border border-slate-200 bg-white rounded-xl px-2.5 py-1.5 text-xs">
-              <Palette className="w-3.5 h-3.5 text-teal-600" />
+            <div className="hidden sm:flex items-center gap-1.5 border border-slate-200/90 bg-white rounded-lg px-2.5 py-1.5 text-xs">
+              <Palette className="w-3.5 h-3.5 text-slate-400" />
               <select
                 value={theme}
                 onChange={(e) => handleThemeChange(e.target.value as ThemeMode)}
-                className="bg-transparent font-semibold focus:outline-none"
+                className="bg-transparent font-medium focus:outline-none cursor-pointer"
               >
-                <option value="ivory">Ivory &amp; Teal</option>
-                <option value="light">Classic Light</option>
-                <option value="earth">Muted Earth &amp; Moss</option>
-                <option value="terracotta">Terracotta &amp; Cream</option>
-                <option value="monochrome">Ink Monochrome</option>
-                <option value="jewel">Maroon Jewel</option>
-                <option value="cream">Warm Cream</option>
-                <option value="dark">Slate Dark</option>
-                <option value="neon">Dark &amp; Neon</option>
-                <option value="midnight">Midnight OLED</option>
+                <option value="ivory">Alabaster</option>
+                <option value="light">Pure Light</option>
+                <option value="dark">Obsidian</option>
+                <option value="midnight">OLED Black</option>
               </select>
             </div>
 
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5"
+              className="bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5"
             >
               <Link2 className="w-3.5 h-3.5" />
-              Connect School
+              Sync
             </button>
 
             {user ? (
-              <div className="flex items-center gap-1.5 border border-slate-200 bg-slate-50 rounded-xl px-3 py-1.5 text-xs">
-                <UserCircle2 className="w-4 h-4 text-teal-600" />
-                <span className="font-bold text-slate-700">{user.name}</span>
+              <div className="flex items-center gap-2 pl-2 border-l border-slate-200 text-xs">
+                <span className="font-medium text-slate-600 hidden sm:inline">{user.name}</span>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="text-slate-400 hover:text-red-600 ml-1"
+                  className="text-slate-400 hover:text-red-600 p-1 rounded-md transition"
                   title="Sign out"
                 >
                   <LogOut className="w-3.5 h-3.5" />
@@ -452,42 +421,49 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => openAuthModal('signup')}
-                className="hidden lg:flex bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl items-center gap-1.5 shadow-sm"
+                className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                Save Grades (Free Account)
+                Sign In
               </button>
             )}
           </div>
         </div>
       </header>
 
-      <main className="max-w-[1600px] mx-auto w-full px-4 sm:px-8 lg:px-12 py-6 space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 flex items-center justify-between">
+      <main className="max-w-[1640px] mx-auto w-full px-6 lg:px-12 py-8 space-y-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-2">
+          <div className="bg-white px-6 py-5 rounded-2xl border border-slate-200/80 flex items-baseline justify-between">
             <div>
-              <p className="text-xs font-bold text-slate-500 uppercase">
+              <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
                 {level === 'high' && weightedGpa ? 'Weighted GPA' : 'Cumulative GPA'}
               </p>
-              <p className="text-3xl font-extrabold mt-1">{overallGpa}</p>
+              <p className="text-4xl font-semibold tracking-tight mt-1.5">{overallGpa}</p>
             </div>
-            <GraduationCap className="w-9 h-9 text-teal-600" />
+            <GraduationCap className="w-5 h-5 text-teal-600/80" />
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200">
-            <p className="text-xs font-bold text-slate-500 uppercase">Overall Average</p>
-            <p className="text-3xl font-extrabold mt-1">{overallAvg}%</p>
+          <div className="bg-white px-6 py-5 rounded-2xl border border-slate-200/80">
+            <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
+              Composite Average
+            </p>
+            <p className="text-4xl font-semibold tracking-tight mt-1.5">{overallAvg}%</p>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200">
-            <p className="text-xs font-bold text-slate-500 uppercase">Connected Portals</p>
-            <p className="text-sm font-bold text-slate-700 mt-2">
-              {Array.from(new Set(courses.map((c) => c.platform))).join(' • ')}
+          <div className="bg-white px-6 py-5 rounded-2xl border border-slate-200/80">
+            <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
+              Active Courses
+            </p>
+            <p className="text-4xl font-semibold tracking-tight mt-1.5">
+              {gradedCourses.length}
+              <span className="text-sm font-normal text-slate-400 ml-2">
+                / {courses.length} enrolled
+              </span>
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
           {courses.map((course) => {
             const st = calculateCourseStats(course, level, weightedGpa);
             const selected = course.id === activeCourse.id;
@@ -496,29 +472,33 @@ export default function DashboardPage() {
                 key={course.id}
                 type="button"
                 onClick={() => setSelectedId(course.id)}
-                className={`text-left p-4 rounded-2xl border transition-all ${
+                className={`text-left p-4 rounded-2xl border transition-all duration-150 ${
                   selected
-                    ? 'bg-white border-teal-600 ring-2 ring-teal-100 shadow-sm'
-                    : 'bg-white border-slate-200 hover:border-slate-300'
+                    ? 'bg-white border-zinc-900 shadow-sm'
+                    : 'bg-white/70 border-slate-200/80 hover:bg-white hover:border-slate-300'
                 }`}
               >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wide text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
                     {course.platform}
                   </span>
-                  <span className="text-xl font-extrabold">{st.letter}</span>
-                </div>
-                <h2 className="font-bold text-sm text-slate-800 truncate">{course.name}</h2>
-                <div className="flex items-center justify-between text-xs text-slate-500 mt-1.5">
-                  <span className="font-semibold">
-                    {st.hasGrade ? `${st.percentage}%` : 'N/A'}
+                  <span
+                    className={`text-lg font-semibold tracking-tight ${
+                      st.hasGrade ? 'text-zinc-900' : 'text-slate-400'
+                    }`}
+                  >
+                    {st.letter}
                   </span>
+                </div>
+                <h2 className="font-medium text-sm text-zinc-900 truncate">{course.name}</h2>
+                <div className="flex items-center justify-between text-xs text-slate-500 mt-1">
+                  <span>{st.hasGrade ? `${st.percentage}%` : 'N/A'}</span>
                   <span>
                     {!st.hasGrade
-                      ? 'No grade posted'
+                      ? 'Pending'
                       : level === 'college'
                       ? `${course.credits} Cr`
-                      : `${st.gpaPoints.toFixed(1)} GPA`}
+                      : `${st.gpaPoints.toFixed(1)}`}
                   </span>
                 </div>
               </button>
@@ -548,29 +528,28 @@ export default function DashboardPage() {
               updateAndSaveCourses(next);
               setSelectedId(newCourse.id);
             }}
-            className="text-left p-4 rounded-2xl border-2 border-dashed border-slate-300 bg-white/60 hover:bg-white hover:border-teal-500 transition flex flex-col justify-between min-h-[104px]"
+            className="text-left p-4 rounded-2xl border border-dashed border-slate-300/90 bg-transparent hover:bg-white hover:border-slate-400 transition flex flex-col justify-between min-h-[104px]"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase text-slate-400">Schedule</span>
-              <span className="text-lg font-extrabold text-teal-600">+</span>
-            </div>
+            <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+              + Schedule
+            </span>
             <div>
-              <p className="font-bold text-sm text-slate-700">Add N/A Class</p>
-              <p className="text-[11px] text-slate-400">No grades posted yet</p>
+              <p className="font-medium text-sm text-slate-700">Add N/A Class</p>
+              <p className="text-[11px] text-slate-400">No grades posted</p>
             </div>
           </button>
         </div>
-        <div className="bg-white px-5 py-3.5 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4 text-xs">
-            <span className="font-bold text-slate-700">Course Settings:</span>
+        <div className="bg-white px-5 py-3 rounded-2xl border border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-5 text-xs">
+            <span className="font-medium text-zinc-900">{activeCourse.name}</span>
 
             {level === 'high' && (
-              <label className="flex items-center gap-2 text-slate-600">
-                Course Level:
+              <label className="flex items-center gap-2 text-slate-500">
+                Weighting
                 <select
                   value={activeCourse.rigor}
                   onChange={(e) => handleUpdateCourseMeta('rigor', e.target.value)}
-                  className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold text-slate-800"
+                  className="border border-slate-200 rounded-lg px-2.5 py-1 bg-slate-50/60 font-medium text-zinc-900 focus:outline-none"
                 >
                   <option value="regular">Regular (4.0)</option>
                   <option value="honors">Honors (+0.5)</option>
@@ -579,8 +558,8 @@ export default function DashboardPage() {
               </label>
             )}
 
-            <label className="flex items-center gap-2 text-slate-600">
-              Official %:
+            <label className="flex items-center gap-2 text-slate-500">
+              Override %
               <input
                 type="number"
                 step="0.01"
@@ -594,13 +573,13 @@ export default function DashboardPage() {
                     e.target.value === '' ? undefined : parseFloat(e.target.value)
                   )
                 }
-                className="w-20 border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-slate-800"
+                className="w-20 border border-slate-200 rounded-lg px-2.5 py-1 bg-slate-50/60 font-medium text-zinc-900 focus:outline-none"
               />
             </label>
 
             {level === 'college' && (
-              <label className="flex items-center gap-2 text-slate-600">
-                Credits:
+              <label className="flex items-center gap-2 text-slate-500">
+                Credits
                 <input
                   type="number"
                   step="0.5"
@@ -610,7 +589,7 @@ export default function DashboardPage() {
                   onChange={(e) =>
                     handleUpdateCourseMeta('credits', parseFloat(e.target.value) || 1)
                   }
-                  className="w-16 border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-slate-800"
+                  className="w-16 border border-slate-200 rounded-lg px-2.5 py-1 bg-slate-50/60 font-medium text-zinc-900 focus:outline-none"
                 />
               </label>
             )}
@@ -619,9 +598,9 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => handleDeleteCourse(activeCourse.id)}
-            className="text-xs text-red-600 hover:text-red-700 font-bold flex items-center gap-1"
+            className="text-xs text-slate-400 hover:text-red-600 font-medium flex items-center gap-1.5 transition"
           >
-            <Trash2 className="w-3.5 h-3.5" /> Remove Course
+            <Trash2 className="w-3.5 h-3.5" /> Remove
           </button>
         </div>
 
